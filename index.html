@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090914">
+  <title>NOVA AI</title>
+  <style>
+    :root{color-scheme:dark;--bg:#090914;--panel:#111124;--panel2:#17172f;--line:#29294a;--purple:#9b72ff;--text:#f5f3ff;--muted:#aaa7c5}
+    *{box-sizing:border-box} body{margin:0;background:radial-gradient(circle at 75% 0%,#282052 0,transparent 35%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+    .app{display:grid;grid-template-columns:250px 1fr;min-height:100vh}.side{padding:24px 16px;border-right:1px solid var(--line);background:#0c0c1a}
+    .brand{display:flex;align-items:center;gap:11px;font-size:20px;font-weight:800;letter-spacing:.7px;margin:4px 8px 32px}.logo{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,#a879ff,#5541c8);display:grid;place-items:center;box-shadow:0 0 25px #8d64ff55}
+    .new{width:100%;border:1px solid #57478e;background:#201a3c;color:white;border-radius:12px;padding:12px;text-align:left;font-weight:650;cursor:pointer}.nav{margin-top:24px;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:1px;padding:0 10px}.hint{margin:14px 8px;color:#8985a8;font-size:13px}
+    main{display:flex;flex-direction:column;min-width:0;min-height:100vh}.top{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px}.status{color:#bdb5e8;font-size:13px}.content{width:min(850px,100%);margin:0 auto;padding:46px 24px 24px;flex:1;display:flex;flex-direction:column}
+    .welcome{text-align:center;margin:auto auto 28px}.orb{width:72px;height:72px;margin:0 auto 18px;border-radius:24px;background:linear-gradient(145deg,#b18aff,#5140c7);display:grid;place-items:center;font-size:32px;box-shadow:0 0 55px #875cff55}.welcome h1{font-size:clamp(28px,5vw,42px);margin:0 0 8px}.welcome p{color:var(--muted);margin:0}
+    .quick{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:22px 0}.chip{border:1px solid var(--line);background:#121226;color:#dcd7f5;padding:9px 13px;border-radius:999px;cursor:pointer}.chip:hover{border-color:var(--purple)}
+    .messages{display:flex;flex-direction:column;gap:14px;margin:0 0 20px}.msg{max-width:85%;padding:13px 16px;border-radius:16px;white-space:pre-wrap}.user{align-self:flex-end;background:#47347f}.bot{align-self:flex-start;background:var(--panel);border:1px solid var(--line)}
+    .composer{border:1px solid #39365b;background:#111124;border-radius:20px;padding:10px;box-shadow:0 12px 45px #0005}.composer textarea{width:100%;resize:vertical;min-height:54px;max-height:180px;background:transparent;border:0;outline:0;color:white;padding:8px;font:inherit}.actions{display:flex;justify-content:space-between;align-items:center;padding:4px 3px 2px}.tools{color:var(--muted);font-size:12px}.send{border:0;border-radius:12px;background:linear-gradient(135deg,#a77cff,#654bd6);color:white;padding:10px 18px;font-weight:700;cursor:pointer}.foot{text-align:center;color:#77738f;font-size:11px;margin:13px 0 0}
+    @media(max-width:700px){.app{grid-template-columns:1fr}.side{display:none}.top{padding:0 18px}.content{padding:34px 15px 18px}.welcome{margin-top:auto}.msg{max-width:94%}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><div class="logo">✦</div>NOVA AI</div>
+    <button class="new" id="newChat">＋ Yeni sohbet</button>
+    <div class="nav">ÇALIŞMA ALANI</div>
+    <p class="hint">Sohbet geçmişi bu ilk sürümde kaydedilmez.</p>
+    <div class="nav">ARAÇLAR</div>
+    <p class="hint">✧ Akıllı sohbet<br><br>▧ Görsel üretimi (yakında)<br><br>⌘ Kod yardımcısı (yakında)</p>
+  </aside>
+  <main>
+    <header class="top"><strong>NOVA AI</strong><span class="status">✦ Kişisel yapay zekâ alanın</span></header>
+    <section class="content">
+      <div class="welcome" id="welcome">
+        <div class="orb">✦</div>
+        <h1>Merhaba, ben NOVA.</h1>
+        <p>Bugün ne yapmak istersin?</p>
+        <div class="quick">
+          <button class="chip" data-prompt="Bana bir çalışma planı hazırla.">📚 Plan hazırla</button>
+          <button class="chip" data-prompt="Bana yaratıcı bir oyun fikri ver.">🎮 Oyun fikri</button>
+          <button class="chip" data-prompt="Bu kodu anlamama yardım et: ">⌘ Kod yardımı</button>
+        </div>
+      </div>
+      <div class="messages" id="messages"></div>
+      <div class="composer">
+        <textarea id="prompt" placeholder="NOVA'ya bir şey sor..."></textarea>
+        <div class="actions"><span class="tools">Enter ile gönder · Shift + Enter yeni satır</span><button class="send" id="send">Gönder ↑</button></div>
+      </div>
+      <div class="foot">NOVA AI başlangıç sürümü · Gerçek yapay zekâ bağlantısı henüz eklenmedi.</div>
+    </section>
+  </main>
+</div>
+<script>
+const promptBox=document.getElementById('prompt'), messages=document.getElementById('messages'), welcome=document.getElementById('welcome');
+function add(text,who){const el=document.createElement('div');el.className='msg '+who;el.textContent=text;messages.appendChild(el);el.scrollIntoView({behavior:'smooth',block:'end'});}
+function send(){const value=promptBox.value.trim();if(!value)return;welcome.style.display='none';add(value,'user');promptBox.value='';add('Ben NOVA AI başlangıç sürümüyüm. Şu anda sohbet arayüzüm hazır, ancak gerçek yanıtlar verebilmem için güvenli bir yapay zekâ servisine bağlanmam gerekiyor. Bu bağlantıyı sonraki adımda kuracağız.','bot');}
+document.getElementById('send').addEventListener('click',send);
+promptBox.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}});
+document.getElementById('newChat').addEventListener('click',()=>{messages.innerHTML='';welcome.style.display='block';promptBox.value='';});
+document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>{promptBox.value=b.dataset.prompt;promptBox.focus();}));
+</script>
+</body>
+</html>
